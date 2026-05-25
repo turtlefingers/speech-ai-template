@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Speech AI</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/p5.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/addons/p5.sound.min.js"></script>
+  <!-- p5.speech -->
+  <script src="https://cdn.jsdelivr.net/gh/IDMNYU/p5.js-speech@0.0.3/lib/p5.speech.js"></script>
+  <!-- Markdown & Sanitization -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+  <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+
+<body>
+  <div id="app">
+    <!-- Left: p5.js Canvas Container -->
+    <div id="canvas-section">
+      <div id="canvas-container"></div>
+      <button id="mic-btn" class="floating-btn mic-btn" title="음성 인식 시작/종료">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+        </svg>
+      </button>
+      <button id="chat-toggle-btn" class="floating-btn chat-toggle-btn">💬 채팅</button>
+      <button id="settings-btn" class="floating-btn settings-btn">⚙️ API 설정</button>
+    </div>
+
+    <!-- Right: AI Chat Interface -->
+    <div id="chat-section">
+      <div id="chat-messages">
+      </div>
+      <form id="chat-form">
+        <input type="text" id="chat-input" placeholder="메시지를 입력하세요..." autocomplete="off" />
+        <button type="submit" id="send-btn">전송</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Popup Modal -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn" id="close-modal-btn">&times;</span>
+      <h2>설정</h2>
+
+      <div class="settings-group">
+        <h3>API 설정</h3>
+        <div id="key-status" hidden>
+          <p>현재 상태: <strong id="key-masked"></strong></p>
+          <button id="key-delete" class="danger-btn" type="button">삭제</button>
+        </div>
+        <form id="key-form">
+          <label for="api-key-input">Gemini API Key</label>
+          <input id="api-key-input" type="password" autocomplete="off" autocorrect="off" autocapitalize="off"
+            spellcheck="false" placeholder="AIza로 시작하는 API Key" />
+          <p id="key-error" role="alert" class="error-text" hidden></p>
+          <button type="submit" class="primary-btn">저장</button>
+        </form>
+      </div>
+
+      <div class="settings-group">
+        <h3>AI 모델 선택</h3>
+        <select id="model-select">
+          <option value="gemini-2.5-flash-lite" selected>gemini-2.5-flash-lite (안정 버전 경량형)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (범용 챗봇 실습 표준)</option>
+          <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (최신 모델)</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="sketch.js"></script>
+  <script src="aiTools.js"></script>
+  <script type="module" src="core/app.js"></script>
+</body>
+
+</html>
