@@ -8,7 +8,7 @@ let isListening = false;
 
 // --- 2. 모핑(Morphing)을 위한 점(Vertex) 배열 ---
 // 모든 도형은 부드러운 형태 변환을 위해 동일한 개수(30개)의 점으로 구성됩니다.
-let circlePts = [], trianglePts = [], squarePts = [];
+let circlePts = [], trianglePts = [], squarePts = [], starPts = [];
 let currentPts = []; // 현재 화면에 그려지고 있는 점들의 위치
 
 // --- 3. 색상 및 크기, 회전 변수 ---
@@ -45,11 +45,12 @@ function setup() {
   
   // 모핑을 위한 기본 도형 생성 (반지름 150)
   circlePts = getCirclePoints(150);
-  trianglePts = getPolygonPoints(3, 150);
-  squarePts = getPolygonPoints(4, 150, Math.PI / 4); // 45도 회전하여 마름모가 아닌 정방형이 되도록 함
+  trianglePts = getRadialPolygonPoints(3, 150, -HALF_PI); // 위쪽 꼭지점
+  squarePts = getRadialPolygonPoints(4, 150, -Math.PI * 0.75); // 평평한 상단을 위한 오프셋 (-135도)
+  starPts = getRadialStarPoints(15, 100, 150, -HALF_PI); // 15 꼭지점 별모양 (안쪽 100, 바깥쪽 150)
   
   // 초기 렌더링 점들을 원 형태로 세팅
-  for(let i = 0; i < 30; i++) {
+  for(let i = 0; i < 120; i++) {
     currentPts.push(circlePts[i].copy());
   }
 
@@ -107,6 +108,7 @@ function updateStateLogic() {
     targetPts = circlePts;
     
     if (isListening) {
+      targetPts = starPts; // 듣기 상태일 때 12 꼭지점 별모양
       targetColor = listenColor; // 파란색
       let vol = mic.getLevel();
       // 마이크 볼륨(vol)에 따라 0.4에서 최대 1.2배까지 크기가 반응하도록 매핑
@@ -146,7 +148,7 @@ function updateStateLogic() {
   currentScale = lerp(currentScale, targetScale, 0.15);
   
   // 현재 형태(currentPts)를 목표 형태(targetPts)로 부드럽게 이동(모핑)
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 120; i++) {
     currentPts[i].lerp(targetPts[i], 0.1);
   }
 }
@@ -199,7 +201,7 @@ function drawMorphingShape() {
   noStroke();
   
   beginShape();
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 120; i++) {
     let v = currentPts[i].copy();
     
     // 계산된 찌그러짐(Squash) 값을 각 정점(Vertex) 위치에 곱해줌
@@ -217,33 +219,50 @@ function drawMorphingShape() {
 // 🛠️ 도형 및 이징(Easing) 유틸리티 함수 모음
 // ==================================================
 
-// 30개의 점으로 구성된 원형 점 좌표 반환
+// 120개의 점으로 구성된 원형 점 좌표 반환
 function getCirclePoints(radius) {
   let pts = [];
-  for(let i = 0; i < 30; i++) {
-    let angle = map(i, 0, 30, 0, TWO_PI);
+  for(let i = 0; i < 120; i++) {
+    let angle = map(i, 0, 120, 0, TWO_PI) - HALF_PI;
     pts.push(createVector(cos(angle) * radius, sin(angle) * radius));
   }
   return pts;
 }
 
-// 30개의 점으로 구성된 다각형 점 좌표 반환 (모핑을 위해 점 개수 통일)
-function getPolygonPoints(sides, radius, angleOffset = 0) {
+// 방사형(Radial) 다각형 점 좌표 반환: 각도가 고정된 상태에서 거리만 계산하여 꼬임 방지
+function getRadialPolygonPoints(sides, radius, angleOffset = 0) {
   let pts = [];
-  let ptsPerSide = Math.floor(30 / sides);
-  let remainder = 30 % sides;
-  
-  for (let s = 0; s < sides; s++) {
-    let angle1 = map(s, 0, sides, 0, TWO_PI) - HALF_PI + angleOffset;
-    let angle2 = map(s + 1, 0, sides, 0, TWO_PI) - HALF_PI + angleOffset;
-    let p1 = createVector(cos(angle1) * radius, sin(angle1) * radius);
-    let p2 = createVector(cos(angle2) * radius, sin(angle2) * radius);
+  for (let i = 0; i < 120; i++) {
+    let theta = map(i, 0, 120, 0, TWO_PI) - HALF_PI;
+    let t = theta - angleOffset;
+    t = (t % TWO_PI + TWO_PI) % TWO_PI;
+    let slice = TWO_PI / sides;
+    let p = t % slice;
+    let r = (radius * cos(slice / 2)) / cos(p - slice / 2);
+    pts.push(createVector(cos(theta) * r, sin(theta) * r));
+  }
+  return pts;
+}
+
+// 방사형(Radial) 별모양 점 좌표 반환: 꼬임 방지
+function getRadialStarPoints(points, r1, r2, angleOffset = 0) {
+  let pts = [];
+  for (let i = 0; i < 120; i++) {
+    let theta = map(i, 0, 120, 0, TWO_PI) - HALF_PI;
+    let t = theta - angleOffset;
+    t = (t % TWO_PI + TWO_PI) % TWO_PI;
+    let slice = TWO_PI / (points * 2);
+    let p = t % (slice * 2);
     
-    let count = ptsPerSide + (s < remainder ? 1 : 0);
-    for (let i = 0; i < count; i++) {
-      let t = i / count;
-      pts.push(p5.Vector.lerp(p1, p2, t));
+    // 대칭성을 이용해 각도를 [0, slice] 구간으로 접음
+    if (p > slice) {
+      p = slice * 2 - p;
     }
+    
+    let num = r2 * r1 * sin(slice);
+    let den = (r2 - r1 * cos(slice)) * sin(p) + r1 * sin(slice) * cos(p);
+    let r = num / den;
+    pts.push(createVector(cos(theta) * r, sin(theta) * r));
   }
   return pts;
 }
