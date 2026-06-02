@@ -295,3 +295,15 @@ window.startSTT = function() {
 window.playTTS = function(text) {
   speechTTS.speak(text);
 };
+
+// AI 답변 소리(TTS) 출력을 중단함
+window.stopTTS = function() {
+  if (speechTTS) {
+    speechTTS.stop();
+    // 브라우저의 speechSynthesis.cancel() 동작 직후 onEnd 콜백이 안정적으로 동작하지 않는 경우를 대비해
+    // 수동으로 전역 봇 상태 복구 및 콜백을 호출합니다.
+    if (window.onTTSEnd) {
+      window.onTTSEnd();
+    }
+  }
+};

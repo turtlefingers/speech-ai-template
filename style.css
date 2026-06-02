@@ -83,6 +83,7 @@ canvas {
   justify-content: center;
   border-radius: 50%;
   color: #555;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .mic-btn svg {
@@ -90,11 +91,51 @@ canvas {
   height: 24px;
 }
 
+.mic-btn.shift-left {
+  transform: translateX(calc(-50% - 34px));
+}
+
 .mic-btn.active {
   background-color: #ff4d4d;
   color: white;
   border-color: #ff4d4d;
   animation: pulse 1.5s infinite;
+}
+
+.stop-tts-btn {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.5);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #e26964;
+  border-color: #e26964;
+  background-color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.stop-tts-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.stop-tts-btn:hover {
+  background-color: #ffeef0;
+  transform: translateX(calc(-50% + 34px)) scale(1.1) !important;
+}
+
+.stop-tts-btn.show {
+  transform: translateX(calc(-50% + 34px)) scale(1.0);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 @keyframes pulse {

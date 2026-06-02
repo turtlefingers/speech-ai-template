@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const chatSection = document.getElementById('chat-section');
   const chatToggleBtn = document.getElementById('chat-toggle-btn');
   const micBtn = document.getElementById('mic-btn');
+  const stopTtsBtn = document.getElementById('stop-tts-btn');
 
   const keyForm = document.getElementById('key-form');
   const keyInput = document.getElementById('api-key-input');
@@ -89,11 +90,23 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   micBtn.addEventListener('click', () => {
+    // 마이크 클릭 시 기존 실행 중인 TTS가 있다면 즉시 중단
+    if (window.stopTTS) {
+      window.stopTTS();
+    }
     if (window.startSTT) {
       window.startSTT();
       micBtn.classList.add('active');
     }
   });
+
+  if (stopTtsBtn) {
+    stopTtsBtn.addEventListener('click', () => {
+      if (window.stopTTS) {
+        window.stopTTS();
+      }
+    });
+  }
 
   // --- P5.js Callbacks ---
   window.onSTTEnd = () => {
@@ -108,10 +121,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.onTTSStart = () => {
     if (window.setBotState) window.setBotState(2); // SPEAKING
+    if (micBtn) micBtn.classList.add('shift-left');
+    if (stopTtsBtn) stopTtsBtn.classList.add('show');
   };
 
   window.onTTSEnd = () => {
     if (window.setBotState) window.setBotState(0); // IDLE
+    if (micBtn) micBtn.classList.remove('shift-left');
+    if (stopTtsBtn) stopTtsBtn.classList.remove('show');
   };
 
   // --- Chat UI Logic ---
@@ -235,6 +252,11 @@ document.addEventListener('DOMContentLoaded', () => {
   chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (isResponding) return;
+
+    // 새로운 질문 전송 시 기존 실행 중인 TTS가 있다면 즉시 중단
+    if (window.stopTTS) {
+      window.stopTTS();
+    }
 
     const text = chatInput.value.trim();
     if (!text) return;
