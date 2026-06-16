@@ -110,3 +110,34 @@ AI가 단순한 기계처럼 딱딱하게 답변하지 않고, 내가 원하는 
 > *"이 프로젝트의 `README.md` 실습 과제 2번을 참고해서 내 `sketch.js` 파일을 수정해줘. `botState === 1`(생각 중)일 때, 현재의 삼각형 회전 애니메이션 대신 여러 개의 작은 톱니바퀴들이 서로 맞물려 돌아가는 애니메이션으로 새로 짜줄래?"*
 
 이처럼 AI와 협력하면 복잡한 수학 공식이나 로직을 직접 짜지 않아도, 여러분의 창의적인 디자인 아이디어를 코드로 쉽게 구현할 수 있습니다! 화이팅! 🚀
+
+---
+
+## ⚠️ API 모델 관리 및 최신화
+
+Google Gemini API는 신규 모델이 주기적으로 출시되고, 구형 모델은 지원이 종료(Deprecation)됩니다. 모델 미지원으로 인한 애플리케이션의 작동 오류를 방지하기 위해 정기적인 모델 최신화 작업이 필요합니다.
+
+### 1. 기본 런타임 모델 변경 방법
+이 프로젝트는 사용자가 환경설정에서 모델을 바꾸기 전, 혹은 브라우저 로컬 저장소에 모델 설정이 없을 때 기본적으로 호출되는 **기본 런타임 모델**을 다음과 같이 설정하고 있습니다.
+* **수정 대상 파일:** [index.html](file:///Users/turtlefingers/work/한국예술종합학교/2026/examples/speech-ai-template/index.html)
+* **수정 위치 및 방법:** `<select id="model-select">` 엘리먼트 내부의 `<option>` 목록 중 기본값으로 지정할 모델에 `selected` 속성을 부여합니다.
+  ```html
+  <!-- 예: gemini-2.5-flash-lite 모델을 기본으로 설정할 경우 -->
+  <option value="gemini-2.5-flash-lite" selected>gemini-2.5-flash-lite (안정 버전 경량형)</option>
+  ```
+
+### 2. UI 모델 선택 리스트 최신화
+사용자가 우측 하단의 **'API 설정'** 모달 창에서 선택할 수 있는 모델 목록을 추가하거나 교체하고자 할 때 아래 파일을 수정해야 합니다.
+* **수정 대상 파일:** [index.html](file:///Users/turtlefingers/work/한국예술종합학교/2026/examples/speech-ai-template/index.html)
+* **수정 위치:** 약 73~77번째 줄 주변의 `<select id="model-select">` 엘리먼트 내부에 존재하지 않거나 단종되는 모델의 `<option>`을 지우고 최신 모델 명세를 추가합니다.
+  ```html
+  <select id="model-select">
+    <option value="새로운-모델명" selected>새로운 모델 설명</option>
+    <!-- 기존 구형 모델 제거 및 신규 모델 추가 -->
+  </select>
+  ```
+  *(참고: 사용자가 선택한 모델은 브라우저의 `localStorage`('selected_ai_model' 키)에 저장되어 이후 접속 시에도 유지되며, [core/app.js](file:///Users/turtlefingers/work/한국예술종합학교/2026/examples/speech-ai-template/core/app.js)의 `callGemini` 함수에서 `modelSelect.value` 값을 통해 API 요청에 동적으로 반영됩니다.)*
+
+### 3. 공식 모델 정보 모니터링
+현재 지원되는 공식 Gemini API 모델 명세 및 수명 주기(Deprecation 일정 등)는 Google AI Studio 공식 문서를 통해 확인할 수 있습니다.
+* **공식 모델 안내 문서:** [Google AI Studio 공식 모델 가이드](https://ai.google.dev/gemini-api/docs/models/gemini)
